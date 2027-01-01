@@ -13,8 +13,11 @@ Android phone, and see what is using the space on each one.
 
 ## Download
 
-- **Windows:** [FileBridge.exe](https://github.com/Bobby001za/FileBridge/releases/latest/download/FileBridge.exe)
-- **Android:** [FileBridge.apk](https://github.com/Bobby001za/FileBridge/releases/latest/download/FileBridge.apk)
+- **Windows:** [FileBridge.exe](https://github.com/Bobby001za/FileBridge/raw/main/downloads/FileBridge.exe)
+- **Android:** [FileBridge.apk](https://github.com/Bobby001za/FileBridge/raw/main/downloads/FileBridge.apk)
+
+Version 1.0.0. Tested so far with Wine and an Android emulator, not yet on a
+physical PC or phone. Checksums are in `downloads/SHA256SUMS.txt`.
 
 ## Install
 
