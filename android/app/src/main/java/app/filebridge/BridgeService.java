@@ -113,7 +113,7 @@ public class BridgeService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int id) {
         Notification n = new Notification.Builder(this, "run")
                 .setSmallIcon(R.drawable.ic_note)
-                .setContentTitle("FileBridge is open")
+                .setContentTitle("Space Bridge Link is open")
                 .setContentText("Your paired devices can reach this phone.")
                 .setContentIntent(openApp())
                 .setOngoing(true)
@@ -165,7 +165,7 @@ public class BridgeService extends Service {
                 ProcessBuilder pb = new ProcessBuilder(
                         getApplicationInfo().nativeLibraryDir + "/libfilebridge.so", "-android",
                         "-data", dataDir(this).getPath(),
-                        "-save", new File(shared, "Download/FileBridge").getPath(),
+                        "-save", new File(shared, "Download/Space Bridge Link").getPath(),
                         "-name", name == null || name.isEmpty() ? Build.MODEL : name);
                 pb.environment().put("FILEBRIDGE_TOKEN", token);
                 pb.environment().put("FILEBRIDGE_ROOTS", roots(shared));

@@ -17,7 +17,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission"/>
 
     <application
-        android:label="FileBridge"
+        android:label="Space Bridge Link"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/App"
         android:allowBackup="false"
@@ -33,7 +33,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <intent-filter android:label="Send with FileBridge">
+            <intent-filter android:label="Send with Space Bridge Link">
                 <action android:name="android.intent.action.SEND"/>
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>

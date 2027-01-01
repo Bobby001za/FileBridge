@@ -586,7 +586,7 @@ func (e *Engine) pOffer(w http.ResponseWriter, r *http.Request, from string) {
 		if len(o.Files) > 1 {
 			what = fmt.Sprintf("%d files", len(o.Files))
 		}
-		e.notify(name+" wants to send you "+what, human(total)+". Open FileBridge to accept.")
+		e.notify(name+" wants to send you "+what, human(total)+". Open Space Bridge Link to accept.")
 	}
 	writeJSON(w, map[string]string{"status": t.state().Status})
 }

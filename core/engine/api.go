@@ -140,7 +140,7 @@ func (e *Engine) routes(mux *http.ServeMux) {
 				return nil, errors.New("Enter a full folder path.")
 			}
 			if err := os.MkdirAll(d, 0o755); err != nil {
-				return nil, errors.New("FileBridge can't create or open that folder.")
+				return nil, errors.New("Space Bridge Link can't create or open that folder.")
 			}
 			m.SaveDir = &d
 		}

@@ -136,8 +136,8 @@ public class MainActivity extends Activity implements BridgeService.Listener {
     @Override public void onFailed() {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
-            new AlertDialog.Builder(this).setTitle("FileBridge couldn't start")
-                    .setMessage("Its engine keeps closing on this phone. Restart the phone and try again. If that doesn't help, reinstall FileBridge.")
+            new AlertDialog.Builder(this).setTitle("Space Bridge Link couldn't start")
+                    .setMessage("Its engine keeps closing on this phone. Restart the phone and try again. If that doesn't help, reinstall Space Bridge Link.")
                     .setPositiveButton("Close", (d, w) -> finishAndRemoveTask()).setCancelable(false).show();
         });
     }

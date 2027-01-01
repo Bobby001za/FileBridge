@@ -50,5 +50,5 @@ func skipScan(root, full, name string, depth int) bool {
 
 func DefaultSaveDir() string {
 	h, _ := os.UserHomeDir()
-	return filepath.Join(h, "Downloads", "FileBridge")
+	return filepath.Join(h, "Downloads", "Space Bridge Link")
 }

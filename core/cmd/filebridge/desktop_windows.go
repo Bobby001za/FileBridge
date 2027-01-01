@@ -18,7 +18,7 @@ import (
 	"filebridge/engine"
 )
 
-const windowTitle = "FileBridge"
+const windowTitle = "Space Bridge Link"
 
 var (
 	user32            = windows.NewLazySystemDLL("user32.dll")
@@ -72,10 +72,13 @@ func firstInstance() bool {
 	if !errors.Is(err, windows.ERROR_ALREADY_EXISTS) {
 		return true
 	}
-	title, _ := windows.UTF16PtrFromString(windowTitle)
-	if h, _, _ := procFindWindow.Call(0, uintptr(unsafe.Pointer(title))); h != 0 {
-		procShowWindow.Call(h, 9) // SW_RESTORE
-		procSetForeground.Call(h)
+	for _, t := range []string{windowTitle, "FileBridge"} { // the second is the app's name before 1.2
+		title, _ := windows.UTF16PtrFromString(t)
+		if h, _, _ := procFindWindow.Call(0, uintptr(unsafe.Pointer(title))); h != 0 {
+			procShowWindow.Call(h, 9) // SW_RESTORE
+			procSetForeground.Call(h)
+			break
+		}
 	}
 	return false
 }

@@ -123,11 +123,11 @@ func forcedCat(name string, depth int) int8 {
 
 func skipScan(root, full, name string, depth int) bool { return false }
 
-// DefaultSaveDir is Downloads\FileBridge.
+// DefaultSaveDir is Downloads\Space Bridge Link.
 func DefaultSaveDir() string {
 	if p, err := windows.KnownFolderPath(windows.FOLDERID_Downloads, 0); err == nil {
-		return filepath.Join(p, "FileBridge")
+		return filepath.Join(p, "Space Bridge Link")
 	}
 	h, _ := os.UserHomeDir()
-	return filepath.Join(h, "Downloads", "FileBridge")
+	return filepath.Join(h, "Downloads", "Space Bridge Link")
 }

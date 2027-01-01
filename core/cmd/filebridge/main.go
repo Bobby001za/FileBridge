@@ -64,14 +64,14 @@ func main() {
 
 	e, err := engine.New(opt)
 	if err != nil {
-		fatal("FileBridge can't start: " + err.Error())
+		fatal("Space Bridge Link can't start: " + err.Error())
 	}
 	if err := e.Start(); err != nil {
-		fatal("FileBridge can't use the network: " + err.Error())
+		fatal("Space Bridge Link can't use the network: " + err.Error())
 	}
 	url, err := e.ServeUI(ui.Files, *uiPort)
 	if err != nil {
-		fatal("FileBridge can't start its interface: " + err.Error())
+		fatal("Space Bridge Link can't start its interface: " + err.Error())
 	}
 	if *android || *headless {
 		say("READY", url)

@@ -177,7 +177,7 @@ func friendly(err error, name string) string {
 	case strings.Contains(s, "different device"):
 		return "A different device answered at that address."
 	case errors.As(err, &ne) && ne.Timeout(), strings.Contains(s, "refused"), strings.Contains(s, "no route"), strings.Contains(s, "unreachable"):
-		return fmt.Sprintf("Can't reach %s. Check that both devices are on the same Wi-Fi, FileBridge is open there, and the PC's firewall allows FileBridge on private networks.", name)
+		return fmt.Sprintf("Can't reach %s. Check that both devices are on the same Wi-Fi, Space Bridge Link is open there, and the PC's firewall allows Space Bridge Link on private networks.", name)
 	}
 	var he *httpError
 	if errors.As(err, &he) && he.code == 403 {
@@ -497,7 +497,7 @@ func (e *Engine) pPairReveal(w http.ResponseWriter, r *http.Request, from string
 	name := pr.name
 	e.mu.Unlock()
 	e.changed()
-	e.notify("Pair with "+name+"?", "Open FileBridge and compare the code on both screens.")
+	e.notify("Pair with "+name+"?", "Open Space Bridge Link and compare the code on both screens.")
 	writeJSON(w, struct{}{})
 }
 

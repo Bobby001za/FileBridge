@@ -1,5 +1,5 @@
 'use strict';
-/* FileBridge interface, shared by Windows and Android. No dependencies. */
+/* Space Bridge Link interface, shared by Windows and Android. No dependencies. */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const phone = () => matchMedia('(max-width:640px)').matches;
@@ -18,7 +18,7 @@ const here = () => hist[at];
 
 async function api(path, body, method) {
   const r = await fetch('/api/' + path, method || body !== undefined ? {method: method || 'POST', body: body instanceof Blob ? body : JSON.stringify(body ?? {})} : {});
-  const j = await r.json().catch(() => ({error: 'FileBridge stopped responding. Close it and open it again.'}));
+  const j = await r.json().catch(() => ({error: 'Space Bridge Link stopped responding. Close it and open it again.'}));
   if (!r.ok) throw new Error(j.error || 'Something went wrong.');
   return j;
 }
@@ -247,7 +247,7 @@ function deviceHTML(id) {
   const p = S.peers.find(x => x.id === id && x.trusted);
   if (!p) return '<div class="empty"><p>This device isn’t paired any more.</p></div>';
   const ts = S.transfers.filter(t => t.peerId === id);
-  return `<div class="pad stor"><div class="top">${ic(devIcon(p.platform), 52, .8)}<div><h1>${esc(p.name)}</h1><p class="muted">${p.online ? 'Connected' : 'Not reachable. Open FileBridge on it and check it’s on the same Wi-Fi.'}</p></div></div>
+  return `<div class="pad stor"><div class="top">${ic(devIcon(p.platform), 52, .8)}<div><h1>${esc(p.name)}</h1><p class="muted">${p.online ? 'Connected' : 'Not reachable. Open Space Bridge Link on it and check it’s on the same Wi-Fi.'}</p></div></div>
     <div class="tl" style="margin-bottom:22px;flex-wrap:wrap"><button class="btn go" data-act="sendto" data-id="${id}" ${sel.size && p.online ? '' : 'disabled'}>${ic('send', 16)}${sel.size ? 'Send ' + items(sel.size) : 'Nothing selected yet'}</button><button class="btn" data-act="lib" data-kind="photos">Choose photos</button><button class="btn" data-act="unpair" data-id="${id}">Remove device</button></div>
     <h2 class="sec">History</h2>${ts.length ? ts.map(histHTML).join('') : '<p class="muted">Files you send or receive show up here.</p>'}</div>`;
 }
@@ -340,7 +340,7 @@ function storageHTML() {
   h += `<p class="hero">${size(used)}<small>used of ${size(rp?.total ?? root.total)}, ${size(rp?.free ?? root.free)} free</small></p>`;
   if (!rp || st?.running) {
     const u = st?.used || used;
-    h += `<div class="scanbar"><i style="width:${Math.min(98, 100 * (st?.bytes || 0) / (u || 1))}%"></i></div><p class="muted num">Measuring. ${files(st?.files || 0)} so far. You can keep using FileBridge.</p>`;
+    h += `<div class="scanbar"><i style="width:${Math.min(98, 100 * (st?.bytes || 0) / (u || 1))}%"></i></div><p class="muted num">Measuring. ${files(st?.files || 0)} so far. You can keep using Space Bridge Link.</p>`;
     if (!rp) return h + '</div>';
   }
   h += segHTML(root, 'tall');
@@ -362,7 +362,7 @@ function storageHTML() {
   if (f.folders.length > 10 && !r.all) h += `<button class="cb" data-act="allf">Show ${Math.min(200, f.folders.length) - 10} more folders</button>`;
   if (path !== r.root) h += `<button class="btn" style="margin-top:10px" data-act="folder" data-path="${esc(path)}">${ic('folder', 16)}Open this folder</button>`;
   if (f.biggest.length) h += `<h2 class="sec">Biggest ${what}</h2>` + f.biggest.slice(0, 20).map(b => `<button class="br" data-act="infolder" data-path="${esc(b.path)}" data-tip="${esc(b.name)}|${esc(b.path)}"><span class="l">${bigIcon(b.kind, 20)}<span class="cut">${esc(b.name)}</span></span><span class="t"><i data-m="g${esc(b.path)}" style="width:${100 * b.size / f.biggest[0].size}%;background:${col}"></i></span><span class="v lite num">${size(b.size)}</span></button>`).join('');
-  return h + `<p class="small" style="margin-top:20px">${files(rp.files)} measured in ${rp.seconds < 1 ? 'under a second' : Math.round(rp.seconds) + ' s'}.${rp.skipped ? ` ${count(rp.skipped)} folders the system keeps private are counted under “System and reserved”.` : ''} FileBridge only reads; it never deletes anything.</p></div>`;
+  return h + `<p class="small" style="margin-top:20px">${files(rp.files)} measured in ${rp.seconds < 1 ? 'under a second' : Math.round(rp.seconds) + ' s'}.${rp.skipped ? ` ${count(rp.skipped)} folders the system keeps private are counted under “System and reserved”.` : ''} Space Bridge Link only reads; it never deletes anything.</p></div>`;
 }
 
 /* ---- bridge pane ---- */
@@ -398,9 +398,9 @@ function paneHTML() {
   let h = act.map(activeHTML).join('');
   if (sel.size && !phone()) {
     h += `<h2 class="sec">Ready to send<span class="grow"></span><button class="link small" data-act="none">Clear</button></h2><div class="picked">${[...sel.values()].slice(0, 40).map(e => `<div>${bigIcon(e.kind, 18)}<span class="cut">${esc(e.name)}</span><button class="ib" style="width:24px;height:24px" data-act="drop1" data-path="${esc(e.path)}" aria-label="Remove ${esc(e.name)}">${ic('x', 12)}</button></div>`).join('')}${sel.size > 40 ? `<div class="muted">and ${count(sel.size - 40)} more</div>` : ''}</div><div class="stack">${on.map(p => `<button class="btn go" data-act="sendto" data-id="${p.id}">${ic('send', 16)}<span class="cut">Send to ${esc(p.name)}</span></button>`).join('')}</div>`;
-    if (!on.length) h += any ? '<p class="muted">None of your devices is reachable right now. Open FileBridge on the other one.</p>' : '<button class="btn go" style="width:100%" data-act="add">Pair a device to send</button>';
+    if (!on.length) h += any ? '<p class="muted">None of your devices is reachable right now. Open Space Bridge Link on the other one.</p>' : '<button class="btn go" style="width:100%" data-act="add">Pair a device to send</button>';
   } else if (!act.length) {
-    h += `<div class="card"><div class="ends"><span class="cut">${esc(S.self.name)}</span><span class="cut">${esc(on[0]?.name || 'No device yet')}</span></div>${span('idle', on.length ? 1 : .25, false)}<p class="muted">${on.length ? (phone() ? 'Connected. Pick files, then send them across.' : 'Connected. Select files, or drop them here, to send them across.') : any ? 'Open FileBridge on your other device to connect.' : 'Pair your PC and phone once. After that they find each other on the same Wi-Fi.'}</p>${any ? '' : '<button class="btn go" style="width:100%;margin-top:10px" data-act="add">Pair a device</button>'}</div>`;
+    h += `<div class="card"><div class="ends"><span class="cut">${esc(S.self.name)}</span><span class="cut">${esc(on[0]?.name || 'No device yet')}</span></div>${span('idle', on.length ? 1 : .25, false)}<p class="muted">${on.length ? (phone() ? 'Connected. Pick files, then send them across.' : 'Connected. Select files, or drop them here, to send them across.') : any ? 'Open Space Bridge Link on your other device to connect.' : 'Pair your PC and phone once. After that they find each other on the same Wi-Fi.'}</p>${any ? '' : '<button class="btn go" style="width:100%;margin-top:10px" data-act="add">Pair a device</button>'}</div>`;
   }
   if (phone()) h += '<h2 class="sec">Devices</h2>' + S.peers.filter(p => p.trusted).map(p => `<button class="ni" data-act="device" data-id="${p.id}">${ic(devIcon(p.platform), 22)}<span class="cut">${esc(p.name)}</span><span class="dot ${p.online ? '' : 'off'}"></span></button>`).join('') + `<button class="ni" data-act="add">${ic('plus', 22)}<span class="cut">Pair a device</span></button>`;
   if (old.length) h += `<h2 class="sec">Recent<span class="grow"></span><button class="link small" data-act="clearhist">Clear list</button></h2>` + old.slice(0, 15).map(histHTML).join('');
@@ -420,7 +420,7 @@ function openDlg(name, h) { const d = $('#dlg'); dlg = name; html(d, h); if (!d.
 function closeDlg() { if (dlg === 'pair') api('pair/answer', {ok: false}).catch(() => {}); dlg = null; last.delete($('#dlg')); $('#dlg').close(); }
 function addHTML(keep) {
   const near = S.peers.filter(p => !p.trusted), other = S.self.platform === 'android' ? 'PC' : 'phone';
-  return `<h2>Pair a device</h2><p class="muted">Open FileBridge on your ${other}, on the same Wi-Fi. It should appear here within a few seconds.</p>
+  return `<h2>Pair a device</h2><p class="muted">Open Space Bridge Link on your ${other}, on the same Wi-Fi. It should appear here within a few seconds.</p>
   <div style="margin:14px 0 4px">${near.length ? near.map(p => `<div class="devrow">${ic(devIcon(p.platform), 26, 1.2)}<div><div class="cut">${esc(p.name)}</div><small class="small">${esc(p.addr)}</small></div><button class="btn go" data-act="pair" data-id="${p.id}">Pair</button></div>`).join('') : `<p class="devrow muted"><span class="radar"></span>Looking for devices…</p>`}</div>
   <label class="field"><span>Not showing up? Type its address</span><span class="fl"><input type="text" id="ad" data-key="ad" placeholder="192.168.1.20:47811" inputmode="url" value="${esc(keep)}"><button class="btn" data-act="connect">Connect</button></span></label>
   <p class="small" style="margin-top:10px">This device’s address: <span class="sel-text">${esc(S.self.addrs?.slice(0, 2).join(' or ') || 'not on a network')}</span></p>
@@ -442,7 +442,7 @@ function settings() {
   <div class="field"><span>Appearance</span><div class="choice" id="s-look" data-v="${s.theme}">${lookHTML(s.theme)}</div></div>
   <label class="check"><input type="checkbox" id="s-still" ${s.still ? 'checked' : ''}><span>Keep the background still and turn off animation</span></label>
   <label class="check"><input type="checkbox" id="s-auto" ${s.autoAccept ? 'checked' : ''}><span>Accept files from paired devices without asking</span></label>
-  <p class="small" style="margin-top:16px">FileBridge ${esc(s.version)}. Files go straight between your devices, encrypted, and never through the internet.</p>
+  <p class="small" style="margin-top:16px">Space Bridge Link ${esc(s.version)}. Files go straight between your devices, encrypted, and never through the internet.</p>
   <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="savesettings">Save</button></div>`);
 }
 function paintDlg() {
@@ -491,7 +491,7 @@ const acts = {
   send: (d, el) => {
     const t = targets();
     if (t.length === 1) return tryDo(() => sendTo(t[0].id));
-    if (!t.length) return S.peers.some(p => p.trusted) ? toast('None of your devices is reachable. Open FileBridge on the other one.') : acts.add();
+    if (!t.length) return S.peers.some(p => p.trusted) ? toast('None of your devices is reachable. Open Space Bridge Link on the other one.') : acts.add();
     const m = document.createElement('div'), b = el.getBoundingClientRect(); closeMenu();
     m.className = 'menu float'; m.style.left = b.left + 'px'; m.style.top = b.bottom + 4 + 'px';
     m.innerHTML = t.map(p => `<button data-act="sendto" data-id="${p.id}">${ic(devIcon(p.platform))}${esc(p.name)}</button>`).join('');
@@ -624,7 +624,7 @@ async function boot() {
   if (A && !A.hasFiles()) {
     $('#app').style.display = 'none';
     let g = $('#gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.append(g); }
-    g.innerHTML = `<div class="empty" style="height:100vh;color:var(--ink)"><img src="icon.svg" width="84" height="84" alt=""><h1 style="font:600 24px/1.2 var(--display)">Let FileBridge see your files</h1><p class="muted">It needs access to all files to send them, save what you receive, and measure what’s using your space. Nothing is uploaded or deleted.</p><button class="btn go" data-act="files">Allow access</button></div>`;
+    g.innerHTML = `<div class="empty" style="height:100vh;color:var(--ink)"><img src="icon.svg" width="84" height="84" alt=""><h1 style="font:600 24px/1.2 var(--display)">Let Space Bridge Link see your files</h1><p class="muted">It needs access to all files to send them, save what you receive, and measure what’s using your space. Nothing is uploaded or deleted.</p><button class="btn go" data-act="files">Allow access</button></div>`;
     return;
   }
   $('#gate')?.remove(); $('#app').style.display = '';
