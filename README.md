@@ -20,7 +20,7 @@ You install it on both devices, pair them once, and each one then shows up in th
 | **Android** | [**Download SpaceBridgeLink.apk**](https://github.com/Bobby001za/FileBridge/raw/main/downloads/SpaceBridgeLink.apk) | Android 8 or newer, 64-bit ARM (most phones) |
 
 Version 1.2.0. This is an early version: so far it has been tested in a desktop browser, in Wine and in an Android
-emulator, not yet on a wide range of real PCs and phones. If something looks wrong, please
+emulator, but not yet on a real PC or phone. If something looks wrong, please
 [open an issue](https://github.com/Bobby001za/FileBridge/issues).
 
 ## What it looks like
