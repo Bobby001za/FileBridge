@@ -38,6 +38,8 @@ func (e *Engine) ServeUI(ui fs.FS, port int) (string, error) {
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" && okToken(r.URL.Query().Get("k")) {
 			http.SetCookie(w, &http.Cookie{Name: "fb", Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
+			self := e.Snapshot().Self // lets the page start in the right colours instead of flashing
+			http.SetCookie(w, &http.Cookie{Name: "look", Value: fmt.Sprintf("%s.%t", self.Theme, self.Still), Path: "/", SameSite: http.SameSiteStrictMode})
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
@@ -126,6 +128,8 @@ func (e *Engine) routes(mux *http.ServeMux) {
 			Name       *string `json:"name"`
 			SaveDir    *string `json:"saveDir"`
 			AutoAccept *bool   `json:"autoAccept"`
+			Theme      *string `json:"theme"`
+			Still      *bool   `json:"still"`
 		}](r)
 		if err != nil {
 			return nil, err
@@ -155,10 +159,26 @@ func (e *Engine) routes(mux *http.ServeMux) {
 		if m.AutoAccept != nil {
 			e.cfg.AutoAccept = *m.AutoAccept
 		}
+		if m.Theme != nil && (*m.Theme == "" || *m.Theme == "light" || *m.Theme == "dark") {
+			e.cfg.Theme = *m.Theme
+		}
+		if m.Still != nil {
+			e.cfg.Still = *m.Still
+		}
 		e.saveCfg()
 		e.mu.Unlock()
 		e.changed()
 		return nil, nil
+	})
+
+	post("frame", func(r *http.Request) (any, error) {
+		m, err := readBody[struct {
+			Dark bool `json:"dark"`
+		}](r)
+		if err == nil && e.opt.Hooks.Frame != nil {
+			e.opt.Hooks.Frame(m.Dark)
+		}
+		return nil, err
 	})
 
 	type idMsg struct {

@@ -5,6 +5,9 @@ Android phone, and see what is using the space on each one.
 
 - **Laid out like File Explorer.** Sidebar, address bar, command bar, Details and Tiles views, the
   same keyboard shortcuts. Paired devices sit in the sidebar like drives.
+- **Made of glass, seen from orbit.** Panels bend and frost a live view of a planet's horizon. Light mode is
+  the day side, dark mode the night side, and switching is a sunrise. It rests when you do, and
+  *Settings* can keep it still.
 - **Direct and private.** Files go straight across your Wi-Fi, encrypted. No account, cloud or internet.
 - **Careful with files.** Every file is checked after it arrives, dropped connections resume where
   they stopped, and nothing is ever overwritten.
@@ -16,7 +19,7 @@ Android phone, and see what is using the space on each one.
 - **Windows:** [FileBridge.exe](https://github.com/Bobby001za/FileBridge/raw/main/downloads/FileBridge.exe)
 - **Android:** [FileBridge.apk](https://github.com/Bobby001za/FileBridge/raw/main/downloads/FileBridge.apk)
 
-Version 1.0.0. Tested so far with Wine and an Android emulator, not yet on a
+Version 1.1.0. Tested so far with Wine and an Android emulator, not yet on a
 physical PC or phone. Checksums are in `downloads/SHA256SUMS.txt`.
 
 ## Install
@@ -53,3 +56,5 @@ blocks devices from talking to each other; the phone's hotspot works instead.
 same key, so keep it safe.
 
 Ports: TCP 47811 for devices, UDP 47810 for discovery. The interface itself is only reachable from the same device.
+
+The display typeface is Mona Sans, under the SIL Open Font License (`core/ui/display-font-OFL.txt`).

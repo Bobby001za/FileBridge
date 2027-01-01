@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // Options configure an engine. Zero values pick sensible defaults.
 type Options struct {
@@ -46,6 +46,7 @@ type Hooks struct {
 	PickFiles func(folder bool) ([]string, error)
 	Open      func(path string) error
 	Reveal    func(path string) error
+	Frame     func(dark bool) // match the window frame to the interface
 }
 
 type Trusted struct {
@@ -59,6 +60,8 @@ type config struct {
 	Name       string             `json:"name"`
 	SaveDir    string             `json:"saveDir"`
 	AutoAccept bool               `json:"autoAccept"`
+	Theme      string             `json:"theme,omitempty"` // "light", "dark", or "" to follow the system
+	Still      bool               `json:"still,omitempty"` // no moving background
 	Trusted    map[string]Trusted `json:"trusted"`
 }
 
@@ -223,6 +226,8 @@ type SelfState struct {
 	Addrs      []string `json:"addrs"`
 	SaveDir    string   `json:"saveDir"`
 	AutoAccept bool     `json:"autoAccept"`
+	Theme      string   `json:"theme"`
+	Still      bool     `json:"still"`
 	Version    string   `json:"version"`
 	CanPick    bool     `json:"canPick"`
 }
@@ -250,7 +255,7 @@ func (e *Engine) Snapshot() State {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	s := State{
-		Self: SelfState{e.id, e.cfg.Name, e.opt.Platform, nil, e.cfg.SaveDir, e.cfg.AutoAccept,
+		Self: SelfState{e.id, e.cfg.Name, e.opt.Platform, nil, e.cfg.SaveDir, e.cfg.AutoAccept, e.cfg.Theme, e.cfg.Still,
 			Version, e.opt.Hooks.PickFiles != nil},
 		Peers: []PeerState{}, Transfers: []TransferState{}, Scans: map[string]ScanStatus{},
 		Shared: append([]string{}, e.shared...),

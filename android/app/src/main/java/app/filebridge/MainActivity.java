@@ -49,9 +49,12 @@ import java.util.UUID;
 /** Shows the shared FileBridge interface and connects it to Android. */
 public class MainActivity extends Activity implements BridgeService.Listener {
     static volatile boolean visible;
+    private static volatile boolean plain; // the page died in front of the user: reopen it without the live background
     private WebView web;
     private boolean pageLost;
     private String origin = "-";
+    private FrameLayout root;
+    private volatile String insets = "[0,0,0,0]";
     private final List<Uri> pending = new ArrayList<>();
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"}) // only our own local page is ever loaded
@@ -65,16 +68,20 @@ public class MainActivity extends Activity implements BridgeService.Listener {
         web.getSettings().setAllowContentAccess(false);
         web.addJavascriptInterface(new Js(), "Android");
         web.setWebViewClient(new Client());
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.addView(web);
         setContentView(root);
-        if (Build.VERSION.SDK_INT >= 27 && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES)
-            root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        look((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v, in) -> {
-                Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(i.left, i.top, i.right, i.bottom);
+                // The page draws behind the system bars and keeps its controls clear of them; only the keyboard shrinks it.
+                Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                int keys = in.getInsets(WindowInsets.Type.ime()).bottom;
+                v.setPadding(0, 0, 0, keys);
+                float d = getResources().getDisplayMetrics().density;
+                insets = "[" + Math.round(i.top / d) + "," + Math.round(i.right / d) + "," + Math.round(Math.max(0, i.bottom - keys) / d) + "," + Math.round(i.left / d) + "]";
+                js("window.fbInsets && fbInsets(..." + insets + ")");
                 return WindowInsets.CONSUMED;
             });
         }
@@ -136,6 +143,18 @@ public class MainActivity extends Activity implements BridgeService.Listener {
     }
 
     @Override public void onApps() { js("window.fbAppsChanged && fbAppsChanged()"); }
+
+    /** Match the system bars to the page, which may be set to light or dark by itself. */
+    @SuppressWarnings("deprecation")
+    private void look(boolean dark) {
+        int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 27 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        root.setSystemUiVisibility(dark ? 0 : light);
+        int c = Build.VERSION.SDK_INT >= 30 ? Color.TRANSPARENT : dark ? 0xFF070E1A : 0xFF7FA8D8;
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(Build.VERSION.SDK_INT >= 27 || dark ? c : 0xFF070E1A);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+        root.setBackgroundColor(dark ? 0xFF070E1A : 0xFF7FA8D8);
+    }
 
     private void js(String s) {
         runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(s, null); });
@@ -213,6 +232,14 @@ public class MainActivity extends Activity implements BridgeService.Listener {
     private final class Js {
         @JavascriptInterface public boolean hasFiles() { return Access.files(MainActivity.this); }
 
+        @JavascriptInterface public boolean plain() { return plain; }
+
+        @JavascriptInterface public String insets() { return insets; }
+
+        @JavascriptInterface public void look(boolean dark) {
+            runOnUiThread(() -> { if (!isDestroyed()) MainActivity.this.look(dark); });
+        }
+
         @JavascriptInterface public void requestFiles() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT < 30) {
@@ -260,7 +287,10 @@ public class MainActivity extends Activity implements BridgeService.Listener {
         /** Android may end the page's process when memory is short. Transfers run elsewhere, so just reopen the page. */
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             pageLost = true;
-            if (visible) recreate();
+            if (visible) {
+                plain = true;
+                recreate();
+            }
             return true;
         }
 

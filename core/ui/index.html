@@ -7,34 +7,43 @@
 <title>FileBridge</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
+<script src="scene.js"></script>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <linearGradient id="g-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--folder)"/><stop offset="1" stop-color="var(--folder-d)"/></linearGradient>
+  <linearGradient id="g-front" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="var(--folder2)"/><stop offset="1" stop-color="var(--folder)"/></linearGradient>
+  <radialGradient id="g-world" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="var(--world)"/><stop offset="1" stop-color="var(--world-d)"/></radialGradient>
+</defs></svg>
 <div id="app">
   <header id="bar">
-    <div class="navbtns">
+    <div class="navbtns" data-glass=".7">
       <button class="ib" data-act="back" title="Back (Alt+Left)" aria-label="Back"></button>
       <button class="ib wide" data-act="fwd" title="Forward (Alt+Right)" aria-label="Forward"></button>
       <button class="ib wide" data-act="up" title="Up (Alt+Up)" aria-label="Up one folder"></button>
       <button class="ib wide" data-act="refresh" title="Refresh (F5)" aria-label="Refresh"></button>
     </div>
-    <div id="addr"></div>
-    <label id="find"><span class="find-ic"></span><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Filter this folder" placeholder="Filter"></label>
+    <div id="addr" data-glass=".8"></div>
+    <label id="find" data-glass=".8"><span class="find-ic"></span><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Filter this folder" placeholder="Filter"></label>
+    <button class="ib" id="look" data-act="look"></button>
   </header>
-  <div id="cmd" role="toolbar" aria-label="Commands"></div>
   <div id="body">
-    <nav id="nav" aria-label="Places and devices"></nav>
-    <main id="view" tabindex="-1"></main>
-    <aside id="pane" aria-label="Bridge"></aside>
+    <nav id="nav" data-glass=".8" aria-label="Places and devices"></nav>
+    <section id="main" data-glass="1">
+      <div id="cmd" role="toolbar" aria-label="Commands"></div>
+      <main id="view" tabindex="-1"></main>
+      <footer id="status" role="status"></footer>
+    </section>
+    <aside id="pane" data-glass=".8" aria-label="Bridge"></aside>
   </div>
-  <footer id="status" role="status"></footer>
-  <div id="tray"></div>
-  <nav id="dock" aria-label="Sections"></nav>
+  <div id="tray" data-glass=".7"></div>
+  <nav id="dock" data-glass=".7" aria-label="Sections"></nav>
 </div>
 <div id="offers" aria-live="polite"></div>
 <div id="toast" role="alert"></div>
 <div id="tip" role="tooltip" hidden></div>
 <div id="drop" hidden><p>Drop to add to your selection</p></div>
-<dialog id="dlg"></dialog>
+<dialog id="dlg" class="float"></dialog>
 <script src="app.js"></script>
 </body>
 </html>

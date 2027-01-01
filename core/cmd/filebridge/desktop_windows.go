@@ -13,6 +13,7 @@ import (
 	"github.com/jchv/go-webview2/webviewloader"
 	"github.com/ncruces/zenity"
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 
 	"filebridge/engine"
 )
@@ -26,8 +27,37 @@ var (
 	procSetForeground = user32.NewProc("SetForegroundWindow")
 	procFlashWindow   = user32.NewProc("FlashWindowEx")
 	procGetForeground = user32.NewProc("GetForegroundWindow")
+	procDwmSetAttr    = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 	hwnd              uintptr
 )
+
+// frame colours the title bar like the top of the sky in the page below it.
+// Windows versions that don't know an attribute ignore it.
+func frame(dark bool) {
+	if hwnd == 0 || procDwmSetAttr.Find() != nil {
+		return
+	}
+	on, caption, text := uint32(0), uint32(0x00c1763f), uint32(0x00ffffff) // 0x00bbggrr
+	if dark {
+		on, caption, text = 1, 0x001a0e07, 0x00faf5f1
+	}
+	for _, a := range []struct {
+		id  uintptr
+		val *uint32
+	}{{20, &on}, {35, &caption}, {36, &text}} { // immersive dark mode, caption colour, caption text
+		procDwmSetAttr.Call(hwnd, a.id, uintptr(unsafe.Pointer(a.val)), 4)
+	}
+}
+
+func systemDark() bool {
+	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, registry.QUERY_VALUE)
+	if err != nil {
+		return false
+	}
+	defer k.Close()
+	v, _, err := k.GetIntegerValue("AppsUseLightTheme")
+	return err == nil && v == 0
+}
 
 func fatal(msg string) {
 	zenity.Error(msg, zenity.Title(windowTitle))
@@ -60,6 +90,7 @@ type flashInfo struct {
 
 func desktopHooks() engine.Hooks {
 	return engine.Hooks{
+		Frame: frame,
 		Notify: func(title, text string) { // flash the taskbar button until the window is opened
 			if h, _, _ := procGetForeground.Call(); hwnd == 0 || h == hwnd {
 				return
@@ -111,6 +142,13 @@ func desktopHooks() engine.Hooks {
 
 func runWindow(e *engine.Engine, url, dataDir string) {
 	if v, err := webviewloader.GetInstalledVersion(); err == nil && v != "" {
+		theme := e.Snapshot().Self.Theme
+		dark := theme == "dark" || theme == "" && systemDark()
+		sky := "FF7FA8D8" // shown until the page appears, instead of a white flash
+		if dark {
+			sky = "FF070E1A"
+		}
+		os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", sky)
 		w := webview2.NewWithOptions(webview2.WebViewOptions{
 			DataPath:  filepath.Join(dataDir, "webview"),
 			AutoFocus: true,
@@ -120,6 +158,7 @@ func runWindow(e *engine.Engine, url, dataDir string) {
 		})
 		if w != nil {
 			hwnd = uintptr(w.Window())
+			frame(dark)
 			w.SetSize(560, 480, webview2.HintMin)
 			w.Navigate(url)
 			w.Run()

@@ -3,5 +3,5 @@ package ui
 
 import "embed"
 
-//go:embed *.html *.css *.js *.svg
+//go:embed *.html *.css *.js *.svg *.woff2 *.txt
 var Files embed.FS

@@ -57,34 +57,53 @@ const I = {
   photos: '<rect x="2.500" y="3.500" width="15" height="13" rx="1.800"/><circle cx="7" cy="8" r="1.400"/><path d="M3 14.500l4.500-4 3.500 3 2.500-2 3.500 3"/>', videos: '<rect x="2.500" y="4" width="15" height="12" rx="1.800"/><path d="M8.500 7.500v5l4-2.500z"/>',
   audio: '<path d="M7.500 15V4.500l8.500-1.500v10.500"/><circle cx="5.500" cy="15" r="2"/><circle cx="14" cy="13.500" r="2"/>', documents: '<path d="M5 2.500h6.500L15.500 6.500v11H5zM11.500 2.500v4h4M7.500 10.500h5.500M7.500 13.500h5.500"/>',
   open: '<path d="M8 4H4v12h12v-4M11 3.500h5.500V9M16 4l-7 7"/>', chev: '<path d="M7.500 5l5 5-5 5"/>', down: '<path d="M5 7.500l5 5 5-5"/>', desktop: '<rect x="2.500" y="3.500" width="15" height="10" rx="1.500"/><path d="M7 17h6"/>',
+  sun: '<circle cx="10" cy="10" r="3.400"/><path d="M10 2.200v1.600M10 16.200v1.600M2.200 10h1.600M16.200 10h1.600M4.500 4.500l1.100 1.100M14.400 14.400l1.100 1.100M15.500 4.500l-1.100 1.100M5.600 14.400l-1.100 1.100"/>', moon: '<path d="M16.500 11.800A7 7 0 0 1 8.200 3.500a7 7 0 1 0 8.300 8.300z"/>',
   downloads: '<path d="M10 3v10M6 9l4 4 4-4M4 16.500h12"/>', folder: '<path d="M2.500 5h5l1.500 2h8.500v9h-15z"/>',
 };
 I.pictures = I.photos; I.music = I.audio;
 const ic = (n, s, w) => line(I[n] || I.folder, s, w);
 const devIcon = p => p === 'android' ? 'phone' : 'pc';
 function bigIcon(kind, n = 40) {
-  if (kind === 'folder') return `<svg width="${n}" height="${n}" viewBox="0 0 40 40" aria-hidden="true"><path fill="var(--folder)" d="M4 9.500A2.500 2.500 0 0 1 6.500 7H15l4 4h14.500a2.500 2.500 0 0 1 2.500 2.500V16H4z"/><path fill="var(--folder2)" d="M4 15h32v15.500a2.500 2.500 0 0 1-2.500 2.500h-27A2.500 2.500 0 0 1 4 30.500z"/></svg>`;
+  if (kind === 'folder') return `<svg width="${n}" height="${n}" viewBox="0 0 40 40" aria-hidden="true"><path fill="url(#g-back)" d="M4 9.500A2.500 2.500 0 0 1 6.500 7H15l4 4h14.500a2.500 2.500 0 0 1 2.500 2.500V16H4z"/><path fill="url(#g-front)" d="M4 15h32v15.500a2.500 2.500 0 0 1-2.500 2.500h-27A2.500 2.500 0 0 1 4 30.500z"/><path fill="none" stroke="#fff" stroke-opacity=".55" d="M5 15.500h30"/></svg>`;
   const g = {photos: '<path d="M11 28l6-7 4 4 3-3 5 6z"/><circle cx="24" cy="17.500" r="2"/>', videos: '<path d="M16 16v12l10-6z"/>', audio: '<path d="M17 15l9-2v11.500a3 3 0 1 1-2-2.800V17l-5 1v8.500a3 3 0 1 1-2-2.800z"/>', documents: '<path d="M13 17h14v2H13zM13 22h14v2H13zM13 27h9v2h-9z"/>', archives: '<path d="M18 11h2v3h-2zM20 14h2v3h-2zM18 17h2v3h-2zM20 20h2v3h-2zM17.500 24h5v5h-5z"/>', apps: '<path d="M13 16h6v6h-6zM21 16h6v6h-6zM13 24h6v6h-6zM21 24h6v6h-6z"/>'}[kind] || '<circle cx="20" cy="23" r="4"/>';
-  return `<svg width="${n}" height="${n}" viewBox="0 0 40 40" aria-hidden="true"><path fill="var(--layer2)" stroke="var(--line2)" d="M8.500 5.500A2 2 0 0 1 10.500 3.500H25l6.500 6.500v24.500a2 2 0 0 1-2 2h-19a2 2 0 0 1-2-2z"/><path fill="none" stroke="var(--line2)" d="M25 3.500V10h6.500"/><g fill="var(--${kind in KIND ? kind : 'system'})">${g}</g></svg>`;
+  return `<svg width="${n}" height="${n}" viewBox="0 0 40 40" aria-hidden="true"><path fill="var(--paper)" stroke="var(--hair2)" d="M8.500 5.500A2 2 0 0 1 10.500 3.500H25l6.500 6.500v24.500a2 2 0 0 1-2 2h-19a2 2 0 0 1-2-2z"/><path fill="none" stroke="var(--hair2)" d="M25 3.500V10h6.500"/><g fill="var(--${kind in KIND ? kind : 'system'})">${g}</g></svg>`;
 }
 const KIND = {photos: 'Photos', videos: 'Videos', audio: 'Audio', documents: 'Documents', archives: 'Archives and installers', apps: 'Apps', other: 'Other files', system: 'System and reserved'};
 const KONE = {photos: 'image', videos: 'video', audio: 'audio', documents: 'document', archives: 'archive', apps: 'app file', other: 'file'};
 function typeName(e) { if (e.dir) return 'File folder'; const m = /\.([^.]{1,8})$/.exec(e.name); return (m ? m[1].toUpperCase() + ' ' : '') + KONE[e.kind]; }
 
 /* ---- the bridge: light crosses from sender to receiver as bytes arrive ---- */
-function span(id, frac, toLeft) {
+function span(id, frac, toLeft, moving) {
   const d = '<path stroke-width="3" d="M4 50H276"/><path stroke-width="3.500" d="M70 12V58M210 12V58"/><path stroke-width="2" d="M4 44Q48 38 70 14Q140 72 210 14Q232 38 276 44"/>' +
     '<path stroke-width="1.200" d="M24 41v9M40 36v14M55 28v22M88 27v23M104 35v15M120 40v10M140 42.500v7.500M160 40v10M176 35v15M192 27v23M225 28v22M240 36v14M256 41v9"/>';
   const w = 280 * frac;
-  return `<svg class="span" viewBox="0 0 280 62" aria-hidden="true"><clipPath id="c-${id}"><rect data-clip="${id}" x="${toLeft ? 280 - w : 0}" y="0" width="${w}" height="62"/></clipPath><g class="base">${d}</g><g class="lit" clip-path="url(#c-${id})">${d}</g></svg>`;
+  const sparks = moving && Scene.moving ? `<g class="${toLeft ? 'left' : ''}"><circle class="spark" cy="50" r="2.600"/><circle class="spark b" cy="50" r="2"/><circle class="spark c" cy="50" r="2.300"/></g>` : '';
+  return `<svg class="span" viewBox="0 0 280 80" aria-hidden="true"><circle cx="16" cy="65" r="14" fill="url(#g-world)"/><circle cx="268" cy="61" r="10" fill="url(#g-world)"/><clipPath id="c-${id}"><rect data-clip="${id}" x="${toLeft ? 280 - w : 0}" y="0" width="${w}" height="62"/></clipPath><g class="base">${d}</g><g class="lit" clip-path="url(#c-${id})">${d}</g>${sparks}</svg>`;
 }
 
 /* ---- navigation ---- */
 function go(r, replace) {
+  const was = here();
   if (replace) hist[at] = r; else { hist = hist.slice(0, at + 1); hist.push(r); at++; }
+  travel(replace ? 0 : 1, was);
+}
+function step(d) { if (hist[at + d]) { const was = here(); at += d; travel(d, was); } }
+/* Going in moves towards you, going back moves away. Within one storage report the page stays put and only the bars move. */
+let entering = 0, stay = false;
+function travel(d, was) {
+  const r = here();
+  stay = was.t === 'storage' && r.t === 'storage' && was.root === r.root;
+  entering = stay ? 0 : d;
+  if (!stay && d) Scene.nudge(d);
   load();
 }
-function step(d) { if (hist[at + d]) { at += d; load(); } }
+const ease = 'cubic-bezier(.22,.9,.28,1)', spring = 'cubic-bezier(.3,1.45,.45,1)';
+function enter() {
+  const d = entering; entering = 0;
+  if (!d || !Scene.moving) return;
+  [...$('#view').querySelectorAll('.tile,.row,.cell,.sec,.hero,.top,.seg.tall,.br,.card,.hist,.ni,.nh,.empty,.lh')].slice(0, 30).forEach((n, i) =>
+    n.animate([{opacity: 0, transform: d > 0 ? 'translateY(14px) scale(.975)' : 'translateY(-8px) scale(1.02)'}, {opacity: 1, transform: 'none'}], {duration: 380, delay: i * 11, easing: ease, fill: 'backwards'}));
+}
 window.fbBack = () => { if ($('#dlg').open) { closeDlg(); return true; } if (closeMenu()) return true; if (at > 0) { step(-1); return true; } if (sel.size) { sel.clear(); paintSel(); return true; } return false; };
 
 let loadId = 0;
@@ -100,9 +119,10 @@ async function load(keep) {
       L = {...j, shown: 300};
     } catch (e) { if (id !== loadId) return; L = {entries: [], error: e.message}; }
   } else L = null;
-  if (r.t === 'storage') { paint(); await loadStorage(); if (id !== loadId) return; }
-  paint();
-  if (!keep) $('#view').scrollTop = 0;
+  if (r.t === 'storage') { paint(); enter(); await loadStorage(); if (id !== loadId) return; }
+  const scroll = !keep && !stay; if (!keep) stay = false;
+  paint(); enter();
+  if (scroll) $('#view').scrollTop = 0;
 }
 
 function paint() { paintBar(); paintCmd(); paintNav(); paintView(); paintPane(); paintStatus(); }
@@ -111,7 +131,12 @@ function html(el, s, key = s) { // re-render only when something changed, keepin
   if (last.get(el) === key) return false;
   last.set(el, key);
   const f = el.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  const old = el.id === 'view' && Scene.moving ? new Map([...el.querySelectorAll('[data-m]')].map(n => [n.dataset.m, n.style.width])) : null;
   el.innerHTML = s;
+  if (old) [...el.querySelectorAll('[data-m]')].slice(0, 60).forEach((n, i) => {
+    const from = old.get(n.dataset.m) ?? '0%';
+    if (from !== n.style.width) n.animate([{width: from}, {width: n.style.width}], {duration: 620, delay: Math.min(i, 14) * 14, easing: ease, fill: 'backwards'});
+  });
   if (f) el.querySelector(`[data-key="${CSS.escape(f)}"]`)?.focus();
   return true;
 }
@@ -132,6 +157,7 @@ function paintBar() {
   const r = here(), [b, f, u, re] = document.querySelectorAll('.navbtns .ib');
   b.innerHTML ||= ic('back'); f.innerHTML ||= ic('fwd'); u.innerHTML ||= ic('up'); re.innerHTML ||= ic('refresh'); $('.find-ic').innerHTML ||= ic('find', 16);
   b.disabled = at === 0; f.disabled = at >= hist.length - 1; u.disabled = !(r.t === 'folder' && L?.parent);
+  $('#main').dataset.glass = {home: .3, device: .6, bridge: .6}[r.t] || 1; Scene.stir(600); paintLook();
   $('#find').style.display = r.t === 'folder' || r.t === 'lib' ? '' : 'none';
   $('#q').placeholder = 'Filter ' + title();
   const icon = {home: 'home', storage: 'bars', lib: r.kind, folder: 'folder', device: 'phone', bridge: 'bridge', nav: 'folder'}[r.t];
@@ -139,27 +165,41 @@ function paintBar() {
   if (phone()) h += `<span class="phone-title cut">${esc(title())}</span>`;
   else if (r.t === 'folder') h += crumbs(r.path).map(([n, p], i) => (i ? `<span class="sep">${ic('chev', 11)}</span>` : '') + `<button data-act="folder" data-path="${esc(p)}">${esc(n)}</button>`).join('') + '<span class="gap" data-act="typepath" title="Click to type a path"></span>';
   else h += `<button data-act="${r.t === 'storage' ? 'storage' : ''}">${esc(title())}</button><span class="gap" data-act="typepath"></span>`;
-  if (html($('#addr'), h)) $('#addr').scrollLeft = 1e6;
+  if (html($('#addr'), h)) { const a = $('#addr'); a.scrollLeft = 1e6; a.classList.toggle('cutoff', a.scrollLeft > 0); }
+}
+function paintLook() {
+  const n = Scene.dark ? 'Switch to light mode' : 'Switch to dark mode', b = $('#look');
+  if (html(b, ic(Scene.dark ? 'sun' : 'moon', phone() ? 21 : 18))) { b.title = n; b.setAttribute('aria-label', n); }
+}
+/* The marker behind the current item flows from where it was. */
+function flow(box, s) {
+  const was = box.querySelector('.on')?.getBoundingClientRect();
+  if (!html(box, s)) return;
+  const el = box.querySelector('.on'), now = el?.getBoundingClientRect(); if (!was?.width || !now?.width || !Scene.moving) return;
+  const x = was.left - now.left, y = was.top - now.top; if (!x && !y) return;
+  const sx = 1 + Math.min(.35, Math.abs(x) / 700), sy = 1 + Math.min(.7, Math.abs(y) / 260);
+  el.querySelector('.pill').animate([{transform: `translate(${x}px,${y}px)`}, {transform: `translate(${x * .4}px,${y * .4}px) scale(${sx},${sy})`, offset: .4}, {transform: 'none'}], {duration: 460, easing: ease});
 }
 function targets() { return S.peers.filter(p => p.trusted && p.online); }
 function sendLabel() { const t = targets(); return t.length === 1 ? 'Send to ' + t[0].name : 'Send to…'; }
 function paintCmd() {
   const r = here(), lst = r.t === 'folder' || r.t === 'lib', n = sel.size;
-  let h = `<button class="btn go" data-act="send" data-key="send" ${n ? '' : 'disabled'}>${ic('send', 16)}<span class="cut" style="max-width:220px">${esc(sendLabel())}</span></button><span class="cmdsep"></span>`;
+  let h = `<button class="btn go" data-act="send" data-key="send" ${n ? '' : 'disabled'}>${ic('send', 16)}<span class="cut" style="max-width:220px">${esc(sendLabel())}</span></button>${lst ? '<span class="cmdsep"></span>' : ''}`;
   if (lst) {
     h += `<button class="cb" data-act="all">Select all</button><button class="cb" data-act="none" ${n ? '' : 'disabled'}>Clear selection</button>`;
     if (S.self.platform === 'windows') h += `<button class="cb" data-act="reveal" ${n === 1 || r.t === 'folder' ? '' : 'disabled'}>${ic('open', 15)}Show in File Explorer</button>`;
     h += '<span class="grow"></span>';
     if (r.t === 'folder' && L && !L.scanned && rootOf(r.path)) h += scanning(rootOf(r.path)) ? '<span class="muted small">Measuring folder sizes…</span>' : `<button class="cb" data-act="measure" title="Scan this drive so folders show their size">${ic('bars', 16)}Measure folder sizes</button>`;
-    h += `<button class="ib" data-act="view" data-v="details" aria-label="Details view" title="Details" ${view === 'details' ? 'style="background:var(--press)"' : ''}>${ic('list', 17)}</button><button class="ib" data-act="view" data-v="tiles" aria-label="Tiles view" title="Tiles" ${view === 'tiles' ? 'style="background:var(--press)"' : ''}>${ic('tiles', 17)}</button>`;
+    h += `<button class="ib" data-act="view" data-v="details" aria-label="Details view" title="Details" aria-pressed="${view === 'details'}">${ic('list', 17)}</button><button class="ib" data-act="view" data-v="tiles" aria-label="Tiles view" title="Tiles" aria-pressed="${view === 'tiles'}">${ic('tiles', 17)}</button>`;
   } else h += '<span class="grow"></span>';
   html($('#cmd'), h);
 }
 const rootOf = p => P.roots.filter(r => p.startsWith(r.path)).sort((a, b) => b.path.length - a.path.length)[0]?.path;
 const scanning = root => !!S.scans[root]?.running;
 
+const PILL = '<i class="pill"></i>';
 function navItem(act, attrs, icon, name, on, extra = '') {
-  return `<button class="ni ${on ? 'on' : ''}" data-act="${act}" ${attrs} data-key="n-${esc(act + attrs)}" ${on ? 'aria-current="page"' : ''}>${ic(icon, phone() ? 21 : 18)}<span class="cut">${esc(name)}</span>${extra}</button>`;
+  return `<button class="ni ${on ? 'on' : ''}" data-act="${act}" ${attrs} data-key="n-${esc(act + attrs)}" ${on ? 'aria-current="page"' : ''}>${on ? PILL : ''}${ic(icon, phone() ? 21 : 18)}<span class="cut">${esc(name)}</span>${extra}</button>`;
 }
 function placesHTML() {
   const r = here();
@@ -169,12 +209,12 @@ function placesHTML() {
 }
 function paintNav() {
   const r = here();
-  html($('#nav'), navItem('home', '', 'home', 'Home', r.t === 'home') + navItem('storage', '', 'bars', 'Storage', r.t === 'storage') +
+  flow($('#nav'), navItem('home', '', 'home', 'Home', r.t === 'home') + navItem('storage', '', 'bars', 'Storage', r.t === 'storage') +
     '<div class="nh">Across the bridge</div>' + S.peers.filter(p => p.trusted).map(p => navItem('device', `data-id="${p.id}"`, devIcon(p.platform), p.name, r.t === 'device' && r.id === p.id, `<span class="dot ${p.online ? '' : 'off'}" title="${p.online ? 'Connected' : 'Not reachable'}"></span>`)).join('') +
     navItem('add', '', 'plus', 'Pair a device', false) + placesHTML() + '<span class="grow" style="min-height:12px"></span>' + navItem('settings', '', 'gear', 'Settings', false));
   const pend = S.transfers.some(t => t.status === 'active' || t.status === 'waiting');
   const tab = {home: 0, device: 3, bridge: 3, nav: 1, folder: 1, lib: 1, storage: 2}[r.t];
-  html($('#dock'), [['home', 'home', 'Home'], ['nav', 'folder', 'Files'], ['storage', 'bars', 'Storage'], ['bridge', 'bridge', 'Bridge']].map(([a, i, n], k) => `<button data-act="${a}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(i, 23)}${n}${a === 'bridge' && pend ? '<span class="badge"></span>' : ''}</button>`).join(''));
+  flow($('#dock'), [['home', 'home', 'Home'], ['nav', 'folder', 'Files'], ['storage', 'bars', 'Storage'], ['bridge', 'bridge', 'Bridge']].map(([a, i, n], k) => `<button data-act="${a}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${tab === k ? PILL : ''}${ic(i, 23)}${n}${a === 'bridge' && pend ? '<span class="badge"></span>' : ''}</button>`).join(''));
 }
 
 /* ---- views ---- */
@@ -189,8 +229,8 @@ function paintView() {
 }
 function segHTML(root, cls = '') {
   const rp = rep[root.path];
-  if (!rp) return `<div class="seg"><i style="width:${100 * (root.total - root.free) / root.total}%;background:var(--photos)"></i></div>`;
-  return `<div class="seg ${cls}">${rp.cats.filter(c => c.size > rp.total / 2000).map(c => `<i style="width:${100 * c.size / rp.total}%;background:var(--${c.key})" data-tip="${esc(KIND[c.key])}|${size(c.size)}, ${pct(c.size, rp.used)} of used space"></i>`).join('')}</div>`;
+  if (!rp) return `<div class="seg"><i data-m="u${esc(root.path)}" style="width:${100 * (root.total - root.free) / root.total}%;background:var(--photos)"></i></div>`;
+  return `<div class="seg ${cls}">${rp.cats.filter(c => c.size > rp.total / 2000).map(c => `<i data-m="s${cls + c.key + esc(root.path)}" style="width:${100 * c.size / rp.total}%;background:var(--${c.key})" data-tip="${esc(KIND[c.key])}|${size(c.size)}, ${pct(c.size, rp.used)} of used space"></i>`).join('')}</div>`;
 }
 const pct = (a, b) => { const p = 100 * a / (b || 1); return p > 0 && p < 1 ? 'under 1%' : Math.round(p) + '%'; };
 function homeHTML() {
@@ -207,7 +247,7 @@ function deviceHTML(id) {
   const p = S.peers.find(x => x.id === id && x.trusted);
   if (!p) return '<div class="empty"><p>This device isn’t paired any more.</p></div>';
   const ts = S.transfers.filter(t => t.peerId === id);
-  return `<div class="pad stor"><div class="top">${ic(devIcon(p.platform), 52, .8)}<div><h1 style="font-size:24px;font-weight:600">${esc(p.name)}</h1><p class="muted">${p.online ? 'Connected' : 'Not reachable. Open FileBridge on it and check it’s on the same Wi-Fi.'}</p></div></div>
+  return `<div class="pad stor"><div class="top">${ic(devIcon(p.platform), 52, .8)}<div><h1>${esc(p.name)}</h1><p class="muted">${p.online ? 'Connected' : 'Not reachable. Open FileBridge on it and check it’s on the same Wi-Fi.'}</p></div></div>
     <div class="tl" style="margin-bottom:22px;flex-wrap:wrap"><button class="btn go" data-act="sendto" data-id="${id}" ${sel.size && p.online ? '' : 'disabled'}>${ic('send', 16)}${sel.size ? 'Send ' + items(sel.size) : 'Nothing selected yet'}</button><button class="btn" data-act="lib" data-kind="photos">Choose photos</button><button class="btn" data-act="unpair" data-id="${id}">Remove device</button></div>
     <h2 class="sec">History</h2>${ts.length ? ts.map(histHTML).join('') : '<p class="muted">Files you send or receive show up here.</p>'}</div>`;
 }
@@ -229,11 +269,11 @@ function rowHTML(e, i, max) {
   const w = max && e.size > 0 ? Math.max(1, 100 * e.size / max) : 0;
   if (view === 'tiles') return `<div class="cell ${s} ${thumb(e) ? '' : 'named'}" ${attr} title="${esc(e.name)}">${ck}<div class="th">${bigIcon(e.kind, 64)}${thumb(e)}</div><p class="cut">${esc(e.name)}</p></div>`;
   const sz = e.cloud ? 'Online only' : e.size < 0 ? '—' : size(e.size);
-  return `<div class="row ${s}" ${attr}>${ck}<div class="nm">${bigIcon(e.kind, phone() ? 36 : 20)}<div class="cut"><div class="cut">${esc(e.name)}</div><div class="meta">${e.cloud ? 'Online only' : (e.size < 0 ? '' : size(e.size) + ', ') + day(e.mtime)}${w ? `<span class="m"><i style="width:${w}%"></i></span>` : ''}</div></div></div><div class="c-date muted cut">${when(e.mtime)}</div><div class="c-type muted cut">${esc(typeName(e))}</div><div class="sz num"><span class="m">${w ? `<i style="width:${w}%"></i>` : ''}</span><span>${sz}</span></div></div>`;
+  return `<div class="row ${s}" ${attr}>${ck}<div class="nm">${bigIcon(e.kind, phone() ? 36 : 20)}<div class="cut"><div class="cut">${esc(e.name)}</div><div class="meta">${e.cloud ? 'Online only' : (e.size < 0 ? '' : size(e.size) + ', ') + day(e.mtime)}${w ? `<span class="m"><i style="width:${w}%"></i></span>` : ''}</div></div></div><div class="c-date muted cut">${when(e.mtime)}</div><div class="c-type muted cut">${esc(typeName(e))}</div><div class="sz num"><span class="m">${w ? `<i data-m="r${esc(e.path)}" style="width:${w}%"></i>` : ''}</span><span>${sz}</span></div></div>`;
 }
 function paintList() {
   const v = $('#view');
-  if (!L) return html(v, '<div class="empty"><p>Opening…</p></div>');
+  if (!L) return html(v, '<div class="empty opening"><p>Opening…</p></div>');
   if (L.error) return html(v, `<div class="empty">${ic('folder', 48, .8)}<p>${esc(L.error)}</p><button class="btn" data-act="home">Go to Home</button></div>`);
   cur = rows();
   if (!cur.length) return html(v, `<div class="empty">${ic('folder', 48, .8)}<p>${query ? `Nothing here matches “${esc(query)}”.` : here().t === 'lib' ? `No ${KIND[here().kind].toLowerCase()} found in your folders.` : 'This folder is empty.'}</p></div>`);
@@ -295,7 +335,7 @@ async function loadStorage() {
 function storageHTML() {
   const r = here(), root = P.roots.find(x => x.path === r.root), st = S.scans[r.root], rp = rep[r.root];
   if (!root) return '<div class="empty"><p>No drives found.</p></div>';
-  let h = '<div class="pad stor"><div class="top"><div class="pick">' + (P.roots.length > 1 ? P.roots.map(x => `<button class="cb" data-act="storage" data-root="${esc(x.path)}" aria-pressed="${x.path === r.root}">${ic(x.kind === 'removable' ? 'usb' : 'drive', 16)}${esc(x.name)}</button>`).join('') : `<h1 style="font-size:20px;font-weight:600">${esc(root.name)}</h1>`) + `</div><span class="grow"></span><button class="btn" data-act="rescan" ${st?.running ? 'disabled' : ''}>${ic('refresh', 15)}Scan again</button></div>`;
+  let h = '<div class="pad stor"><div class="top"><div class="pick">' + (P.roots.length > 1 ? P.roots.map(x => `<button class="cb" data-act="storage" data-root="${esc(x.path)}" aria-pressed="${x.path === r.root}">${ic(x.kind === 'removable' ? 'usb' : 'drive', 16)}${esc(x.name)}</button>`).join('') : `<h1>${esc(root.name)}</h1>`) + `</div><span class="grow"></span><button class="btn" data-act="rescan" ${st?.running ? 'disabled' : ''}>${ic('refresh', 15)}Scan again</button></div>`;
   const used = rp?.used ?? root.total - root.free;
   h += `<p class="hero">${size(used)}<small>used of ${size(rp?.total ?? root.total)}, ${size(rp?.free ?? root.free)} free</small></p>`;
   if (!rp || st?.running) {
@@ -305,23 +345,23 @@ function storageHTML() {
   }
   h += segHTML(root, 'tall');
   const cats = rp.cats.filter(c => c.size > 0).sort((a, b) => b.size - a.size), max = cats[0]?.size || 1;
-  h += `<div class="bars" role="list" aria-label="Space used by type">` + cats.map(c => `<button class="br ${r.cat === c.key ? 'on' : ''}" data-act="cat" data-cat="${c.key}" data-key="c-${c.key}" aria-pressed="${r.cat === c.key}" data-tip="${KIND[c.key]}|${size(c.size)}, ${pct(c.size, rp.used)} of used space"><span class="l"><span class="sw" style="background:var(--${c.key})"></span><span class="cut">${KIND[c.key]}</span></span><span class="t"><i style="width:${100 * c.size / max}%;background:var(--${c.key})"></i></span><span class="v num">${size(c.size)}</span></button>`).join('') + '</div>';
+  h += `<div class="bars" role="list" aria-label="Space used by type">` + cats.map(c => `<button class="br ${r.cat === c.key ? 'on' : ''}" data-act="cat" data-cat="${c.key}" data-key="c-${c.key}" aria-pressed="${r.cat === c.key}" data-tip="${KIND[c.key]}|${size(c.size)}, ${pct(c.size, rp.used)} of used space"><span class="l"><span class="sw" style="background:var(--${c.key})"></span><span class="cut">${KIND[c.key]}</span></span><span class="t"><i data-m="b${c.key}" style="width:${100 * c.size / max}%;background:var(--${c.key})"></i></span><span class="v num">${size(c.size)}</span></button>`).join('') + '</div>';
   if (rp.needsAccess && A) h += `<div class="note"><p>App sizes are counted under “System and reserved” until you allow usage access. Android asks for this separately.</p><button class="btn" data-act="usage">Allow usage access</button></div>`;
   if (rp.cloud > 0) h += `<div class="note"><p>${size(rp.cloud)} more is stored online only (such as OneDrive) and takes no space here.</p></div>`;
   if (r.cat === 'apps' && rp.apps.length) {
     const m = rp.apps[0].size;
-    return h + `<h2 class="sec">Biggest apps</h2>` + rp.apps.slice(0, 60).map(a => `<div class="br" data-tip="${esc(a.name)}|${size(a.size)}, of which ${size(a.cache)} is cache"><span class="l"><span class="cut">${esc(a.name)}</span></span><span class="t"><i style="width:${100 * a.size / m}%;background:var(--apps)"></i></span><span class="v lite num">${size(a.size)}</span></div>`).join('') + '</div>';
+    return h + `<h2 class="sec">Biggest apps</h2>` + rp.apps.slice(0, 60).map(a => `<div class="br" data-tip="${esc(a.name)}|${size(a.size)}, of which ${size(a.cache)} is cache"><span class="l"><span class="cut">${esc(a.name)}</span></span><span class="t"><i data-m="a${esc(a.name)}" style="width:${100 * a.size / m}%;background:var(--apps)"></i></span><span class="v lite num">${size(a.size)}</span></div>`).join('') + '</div>';
   }
   const f = folderRep; if (!f) return h + '</div>';
   const col = `var(--${r.cat || 'photos'})`, what = r.cat ? KIND[r.cat].toLowerCase() : 'files', path = r.path || r.root;
   h += `<h2 class="sec">${r.cat ? 'Folders with the most ' + what : 'Biggest folders'}<span class="grow"></span>${r.cat ? '<button class="link small" data-act="cat" data-cat="">Show all types</button>' : ''}</h2>`;
   const cr = crumbs(path); if (cr.length > 1) h += `<div class="crumbs">${cr.map(([n, p], i) => (i ? ic('chev', 10) : '') + `<button data-act="into" data-path="${esc(p)}">${esc(n)}</button>`).join('')}</div>`;
   const list = f.folders.slice(0, r.all ? 200 : 10), fm = Math.max(f.folders[0]?.size || 0, f.loose);
-  const fr = (n, s, p) => `<${p ? `button data-act="into" data-path="${esc(p)}"` : 'div'} class="br"><span class="l">${bigIcon(p ? 'folder' : 'other', 20)}<span class="cut">${esc(n)}</span></span><span class="t"><i style="width:${100 * s / (fm || 1)}%;background:${col}"></i></span><span class="v lite num">${size(s)}</span></${p ? 'button' : 'div'}>`;
+  const fr = (n, s, p) => `<${p ? `button data-act="into" data-path="${esc(p)}"` : 'div'} class="br"><span class="l">${bigIcon(p ? 'folder' : 'other', 20)}<span class="cut">${esc(n)}</span></span><span class="t"><i data-m="f${esc(p || '.')}" style="width:${100 * s / (fm || 1)}%;background:${col}"></i></span><span class="v lite num">${size(s)}</span></${p ? 'button' : 'div'}>`;
   h += list.map(x => fr(x.name, x.size, x.path)).join('') + (f.loose > 0 && (r.all || f.folders.length <= 10) ? fr('Files directly in this folder', f.loose) : '') || `<p class="muted">${r.cat === 'system' ? 'This space is managed by the system and isn’t visible as files.' : 'Nothing here.'}</p>`;
   if (f.folders.length > 10 && !r.all) h += `<button class="cb" data-act="allf">Show ${Math.min(200, f.folders.length) - 10} more folders</button>`;
   if (path !== r.root) h += `<button class="btn" style="margin-top:10px" data-act="folder" data-path="${esc(path)}">${ic('folder', 16)}Open this folder</button>`;
-  if (f.biggest.length) h += `<h2 class="sec">Biggest ${what}</h2>` + f.biggest.slice(0, 20).map(b => `<button class="br" data-act="infolder" data-path="${esc(b.path)}" data-tip="${esc(b.name)}|${esc(b.path)}"><span class="l">${bigIcon(b.kind, 20)}<span class="cut">${esc(b.name)}</span></span><span class="t"><i style="width:${100 * b.size / f.biggest[0].size}%;background:${col}"></i></span><span class="v lite num">${size(b.size)}</span></button>`).join('');
+  if (f.biggest.length) h += `<h2 class="sec">Biggest ${what}</h2>` + f.biggest.slice(0, 20).map(b => `<button class="br" data-act="infolder" data-path="${esc(b.path)}" data-tip="${esc(b.name)}|${esc(b.path)}"><span class="l">${bigIcon(b.kind, 20)}<span class="cut">${esc(b.name)}</span></span><span class="t"><i data-m="g${esc(b.path)}" style="width:${100 * b.size / f.biggest[0].size}%;background:${col}"></i></span><span class="v lite num">${size(b.size)}</span></button>`).join('');
   return h + `<p class="small" style="margin-top:20px">${files(rp.files)} measured in ${rp.seconds < 1 ? 'under a second' : Math.round(rp.seconds) + ' s'}.${rp.skipped ? ` ${count(rp.skipped)} folders the system keeps private are counted under “System and reserved”.` : ''} FileBridge only reads; it never deletes anything.</p></div>`;
 }
 
@@ -331,9 +371,10 @@ const tkey = t => [t.id, t.status, t.skipped.length, t.error].join();
 function paneKey() { return JSON.stringify([S.self.name, S.peers, S.transfers.map(tkey), [...sel.keys()], phone()]); }
 function activeHTML(t) {
   const out = t.dir === 'send', fr = t.total ? t.bytes / t.total : 0;
-  return `<div class="card"><div class="ends"><span class="cut">${esc(S.self.name)}</span><span class="cut">${esc(t.peerName)}</span></div>${span(t.id, t.status === 'active' ? fr : 0, !out)}<div class="cut" data-cur="${t.id}"></div><div class="small num" data-num="${t.id}"></div><div class="tl"><span class="cut"></span><button class="btn" data-act="cancel" data-id="${t.id}">Cancel</button></div></div>`;
+  return `<div class="card"><div class="ends"><span class="cut">${esc(S.self.name)}</span><span class="cut">${esc(t.peerName)}</span></div>${span(t.id, t.status === 'active' ? fr : 0, !out, t.status === 'active')}<div class="cut" data-cur="${t.id}"></div><div class="small num" data-num="${t.id}"></div><div class="tl"><span class="cut"></span><button class="btn" data-act="cancel" data-id="${t.id}">Cancel</button></div></div>`;
 }
 function live() {
+  const act = S.transfers.find(t => t.status === 'active'); Scene.flow(act ? (act.dir === 'send' ? 1 : -1) : 0);
   for (const t of S.transfers) {
     if (!ACTIVE.includes(t.status)) continue;
     const fr = t.status === 'active' ? (t.total ? Math.min(1, t.bytes / t.total) : 1) : 0;
@@ -367,8 +408,10 @@ function paneHTML() {
 }
 function paintPane() { if (!phone()) html($('#pane'), paneHTML(), paneKey()); else if (here().t === 'bridge') paintView(); live(); }
 
+const greeted = new Set();
 function paintOffers() {
-  html($('#offers'), S.transfers.filter(t => t.dir === 'recv' && t.status === 'waiting').map(t => `<div class="offer"><h3>${esc(t.peerName)} wants to send you ${t.files === 1 ? 'a file' : files(t.files)}</h3><p class="muted cut">${esc(t.names.join(', '))}${t.files > 3 ? '…' : ''}</p><p class="small cut">${size(t.total)}. Saves to ${esc(t.savedTo.split(/[\\/]/).slice(-2).join(' › '))}</p><div class="acts"><button class="btn" data-act="decline" data-id="${t.id}">Decline</button><button class="btn go" data-act="accept" data-id="${t.id}">Accept</button></div></div>`).join(''));
+  const fresh = html($('#offers'), S.transfers.filter(t => t.dir === 'recv' && t.status === 'waiting').map(t => `<div class="offer float" data-offer="${t.id}"><h3>${esc(t.peerName)} wants to send you ${t.files === 1 ? 'a file' : files(t.files)}</h3><p class="muted cut">${esc(t.names.join(', '))}${t.files > 3 ? '…' : ''}</p><p class="small cut">${size(t.total)}. Saves to ${esc(t.savedTo.split(/[\\/]/).slice(-2).join(' › '))}</p><div class="acts"><button class="btn" data-act="decline" data-id="${t.id}">Decline</button><button class="btn go" data-act="accept" data-id="${t.id}">Accept</button></div></div>`).join(''));
+  if (fresh) document.querySelectorAll('[data-offer]').forEach(n => { if (!greeted.has(n.dataset.offer) && Scene.moving) n.animate([{opacity: 0, transform: 'translateY(40px) scale(.92)'}, {opacity: 1, transform: 'none'}], {duration: 520, easing: spring}); greeted.add(n.dataset.offer); });
 }
 
 /* ---- dialogs ---- */
@@ -378,7 +421,7 @@ function closeDlg() { if (dlg === 'pair') api('pair/answer', {ok: false}).catch(
 function addHTML(keep) {
   const near = S.peers.filter(p => !p.trusted), other = S.self.platform === 'android' ? 'PC' : 'phone';
   return `<h2>Pair a device</h2><p class="muted">Open FileBridge on your ${other}, on the same Wi-Fi. It should appear here within a few seconds.</p>
-  <div style="margin:14px 0 4px">${near.length ? near.map(p => `<div class="devrow">${ic(devIcon(p.platform), 26, 1.2)}<div><div class="cut">${esc(p.name)}</div><small class="small">${esc(p.addr)}</small></div><button class="btn go" data-act="pair" data-id="${p.id}">Pair</button></div>`).join('') : `<p class="devrow muted">Looking for devices…</p>`}</div>
+  <div style="margin:14px 0 4px">${near.length ? near.map(p => `<div class="devrow">${ic(devIcon(p.platform), 26, 1.2)}<div><div class="cut">${esc(p.name)}</div><small class="small">${esc(p.addr)}</small></div><button class="btn go" data-act="pair" data-id="${p.id}">Pair</button></div>`).join('') : `<p class="devrow muted"><span class="radar"></span>Looking for devices…</p>`}</div>
   <label class="field"><span>Not showing up? Type its address</span><span class="fl"><input type="text" id="ad" data-key="ad" placeholder="192.168.1.20:47811" inputmode="url" value="${esc(keep)}"><button class="btn" data-act="connect">Connect</button></span></label>
   <p class="small" style="margin-top:10px">This device’s address: <span class="sel-text">${esc(S.self.addrs?.slice(0, 2).join(' or ') || 'not on a network')}</span></p>
   <div class="acts"><button class="btn" data-act="close">Close</button></div>`;
@@ -391,10 +434,13 @@ function pairHTML(p) {
   return `<h2>Is this code on ${n} too?</h2><p class="muted">If both screens show the same number, the connection is private to these two devices.</p><div class="code">${p.code.slice(0, 3)} ${p.code.slice(3)}</div>` +
     (p.status === 'waiting' ? `<p class="muted" style="text-align:center">Now confirm on ${n}.</p><div class="acts"><button class="btn" data-act="answer" data-ok="">Cancel</button></div>` : '<div class="acts"><button class="btn" data-act="answer" data-ok="">It’s different</button><button class="btn go" data-act="answer" data-ok="1" data-key="match">Codes match</button></div>');
 }
+const lookHTML = v => [['', 'pc', 'System'], ['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']].map(([k, i, n]) => `<button type="button" class="${v === k ? 'on' : ''}" data-act="pickLook" data-v="${k}" aria-pressed="${v === k}">${v === k ? PILL : ''}${ic(i, 16)}${n}</button>`).join('');
 function settings() {
   const s = S.self;
   openDlg('settings', `<h2>Settings</h2><label class="field"><span>Name other devices see</span><input type="text" id="s-name" maxlength="40" value="${esc(s.name)}"></label>
   <label class="field"><span>Save received files in</span><span class="fl"><input type="text" id="s-dir" value="${esc(s.saveDir)}" spellcheck="false">${s.canPick ? '<button class="btn" data-act="pickdir">Browse…</button>' : ''}</span></label>
+  <div class="field"><span>Appearance</span><div class="choice" id="s-look" data-v="${s.theme}">${lookHTML(s.theme)}</div></div>
+  <label class="check"><input type="checkbox" id="s-still" ${s.still ? 'checked' : ''}><span>Keep the background still and turn off animation</span></label>
   <label class="check"><input type="checkbox" id="s-auto" ${s.autoAccept ? 'checked' : ''}><span>Accept files from paired devices without asking</span></label>
   <p class="small" style="margin-top:16px">FileBridge ${esc(s.version)}. Files go straight between your devices, encrypted, and never through the internet.</p>
   <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="savesettings">Save</button></div>`);
@@ -420,6 +466,13 @@ function infolder(path) {
   go({t: 'folder', path: /^[A-Za-z]:$/.test(d) ? d + '\\' : d || '/'});
 }
 
+/* ---- light and dark ---- */
+let saving = 0;
+function setLook(b) { // show it at once, then remember it
+  Scene.set(b.theme, Scene.still); last.delete($('#look')); paintLook();
+  S.self.theme = b.theme; saving++; api('settings', b).catch(e => toast(e.message)).finally(() => saving--);
+}
+
 /* ---- actions ---- */
 const acts = {
   back: () => step(-1), fwd: () => step(1), up: () => L?.parent && go({t: 'folder', path: L.parent}),
@@ -440,7 +493,7 @@ const acts = {
     if (t.length === 1) return tryDo(() => sendTo(t[0].id));
     if (!t.length) return S.peers.some(p => p.trusted) ? toast('None of your devices is reachable. Open FileBridge on the other one.') : acts.add();
     const m = document.createElement('div'), b = el.getBoundingClientRect(); closeMenu();
-    m.className = 'menu'; m.style.left = b.left + 'px'; m.style.top = b.bottom + 4 + 'px';
+    m.className = 'menu float'; m.style.left = b.left + 'px'; m.style.top = b.bottom + 4 + 'px';
     m.innerHTML = t.map(p => `<button data-act="sendto" data-id="${p.id}">${ic(devIcon(p.platform))}${esc(p.name)}</button>`).join('');
     document.body.append(m); m.querySelector('button').focus();
   },
@@ -454,7 +507,9 @@ const acts = {
   unpair: d => { const p = S.peers.find(x => x.id === d.id); openDlg('unpair', `<h2>Remove ${esc(p.name)}?</h2><p class="muted">It won’t be able to send you files until you pair again. Files you already received stay.</p><div class="acts"><button class="btn" data-act="close">Keep</button><button class="btn go" data-act="unpair2" data-id="${esc(d.id)}">Remove</button></div>`); },
   unpair2: d => tryDo(async () => { await api('unpair', {id: d.id}); closeDlg(); go({t: 'home'}); }),
   pickdir: () => tryDo(async () => { const r = await api('pick?folder=1', {}); if (r[0]) $('#s-dir').value = r[0].path; }),
-  savesettings: () => tryDo(async () => { const b = {name: $('#s-name').value, autoAccept: $('#s-auto').checked}; if ($('#s-dir').value !== S.self.saveDir) b.saveDir = $('#s-dir').value; await api('settings', b); closeDlg(); toast('Settings saved'); }),
+  savesettings: () => tryDo(async () => { const b = {name: $('#s-name').value, autoAccept: $('#s-auto').checked, still: $('#s-still').checked}; if ($('#s-dir').value !== S.self.saveDir) b.saveDir = $('#s-dir').value; await api('settings', b); closeDlg(); toast('Settings saved'); }),
+  look: () => setLook({theme: Scene.dark ? 'light' : 'dark'}),
+  pickLook: d => { flow($('#s-look'), lookHTML(d.v)); setLook({theme: d.v}); },
   files: () => A.requestFiles(),
   typepath: () => {
     const a = $('#addr'); html(a, `<input aria-label="Path" value="${esc(here().path || '')}" spellcheck="false">`);
@@ -554,18 +609,22 @@ function onState(s) {
   const sh = s.shared.join('|');
   if (sh && sh !== wasShared) tryDo(async () => { const l = await api('describe', s.shared); api('shared', []); sel.clear(); l.forEach(e => sel.set(e.path, e)); paint(); acts.send({}, $('#tray .btn') || $('#cmd .btn')); });
   wasShared = sh;
+  if (!saving) { Scene.set(s.self.theme, s.self.still); paintLook(); }
   paintNav(); paintCmd(); paintPane(); paintStatus(); paintOffers(); paintDlg();
   if (['home', 'storage', 'device', 'bridge'].includes(here().t)) paintView();
 }
 window.fbAppsChanged = () => { if (here().t === 'storage') load(true); };
-window.fbResume = () => boot();
+window.fbResume = () => { Scene.stir(); boot(); };
+/* Android: space taken by the status bar, gesture bar and any camera cut-out, in CSS pixels */
+window.fbInsets = (t, r, b, l) => { const s = document.documentElement.style; s.setProperty('--top', t + 'px'); s.setProperty('--right', r + 'px'); s.setProperty('--bottom', b + 'px'); s.setProperty('--left', l + 'px'); Scene.stir(); };
+if (A?.insets) fbInsets(...JSON.parse(A.insets()));
 
 let es;
 async function boot() {
   if (A && !A.hasFiles()) {
     $('#app').style.display = 'none';
     let g = $('#gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.append(g); }
-    g.innerHTML = `<div class="empty" style="height:100vh;color:var(--ink)"><img src="icon.svg" width="84" height="84" alt=""><h1 style="font-size:24px">Let FileBridge see your files</h1><p class="muted">It needs access to all files to send them, save what you receive, and measure what’s using your space. Nothing is uploaded or deleted.</p><button class="btn go" data-act="files">Allow access</button></div>`;
+    g.innerHTML = `<div class="empty" style="height:100vh;color:var(--ink)"><img src="icon.svg" width="84" height="84" alt=""><h1 style="font:600 24px/1.2 var(--display)">Let FileBridge see your files</h1><p class="muted">It needs access to all files to send them, save what you receive, and measure what’s using your space. Nothing is uploaded or deleted.</p><button class="btn go" data-act="files">Allow access</button></div>`;
     return;
   }
   $('#gate')?.remove(); $('#app').style.display = '';
@@ -576,5 +635,6 @@ function connect() {
   es = new EventSource('/api/events');
   es.onmessage = m => onState(JSON.parse(m.data));
 }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => S && paintLook());
 addEventListener('resize', () => { last.clear(); if (S) { paint(); paintOffers(); } });
 boot().catch(e => toast(e.message));
